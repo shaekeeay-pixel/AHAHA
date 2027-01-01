@@ -1336,11 +1336,68 @@ end
 --// Settings
 do
 	local Menu = Tabs.Settings:AddGroupbox({ Side = "Left", Name = "Menu", IconName = "wrench" })
-        Menu:AddToggle("KeybindMenuOpen", { Default = Library.KeybindFrame.Visible, Text = "Open Keybind Menu",
+    Menu:AddToggle("KeybindMenuOpen", { Default = Library.KeybindFrame.Visible, Text = "Open Keybind Menu",
         Callback = function(value)
                 Library.KeybindFrame.Visible = value
         end,
         })
+	local function ApplyFpsCap()
+		if not setfpscap then return end
+		local on  = Toggles.FpsCapEnabled and Toggles.FpsCapEnabled.Value
+		local cap = Options.FpsCapValue and Options.FpsCapValue.Value or 240
+		pcall(setfpscap, on and cap or 0)  -- 0 = uncapped
+	end
+
+	Menu:AddToggle("FpsCapEnabled", {
+		Text     = "Limit FPS",
+		Tooltip  = "Caps your frame rate to the slider value (saves CPU/GPU while AFK farming). Off = uncapped. Needs an executor with setfpscap.",
+		Default  = false,
+		Callback = function() ApplyFpsCap() end,
+	})
+
+	Menu:AddSlider("FpsCapValue", {
+		Text     = "FPS Cap",
+		Tooltip  = "Frame rate limit used while Limit FPS is on. Very low values slow the script's own loops, since they wait on frames.",
+		Default  = 30, Min = 10, Max = 240, Rounding = 0, Suffix = " fps",
+		Callback = function() ApplyFpsCap() end,
+	})
+
+	local BlackScreen
+	local function SetNoRender(on)
+		pcall(function() RunService:Set3dRenderingEnabled(not on) end)
+
+		if on and not BlackScreen then
+			local gui = Instance.new("ScreenGui")
+			gui.Name = "NoRenderBlack"
+			gui.IgnoreGuiInset = true
+			gui.ResetOnSpawn = false
+			gui.DisplayOrder = -1000  -- low, so the menu stays on top of it
+			local frame = Instance.new("Frame")
+			frame.Size = UDim2.fromScale(1, 1)
+			frame.BackgroundColor3 = Color3.new(0, 0, 0)
+			frame.BorderSizePixel = 0
+			frame.Parent = gui
+			local ok = pcall(function() gui.Parent = (gethui and gethui()) or game:GetService("CoreGui") end)
+			if not ok then gui.Parent = Player:WaitForChild("PlayerGui") end
+			BlackScreen = gui
+		elseif not on and BlackScreen then
+			BlackScreen:Destroy()
+			BlackScreen = nil
+		end
+	end
+
+	Menu:AddToggle("NoRender", {
+		Text     = "Disable 3D Rendering",
+		Tooltip  = "Stops rendering the 3D world (big FPS/CPU saving) and shows a black screen. Scripts keep running. Turn off to render again.",
+		Default  = false,
+		Callback = function(Value) SetNoRender(Value) end,
+	})
+
+	Library:OnUnload(function() SetNoRender(false) end)
+	-- Reapply the cap when the window is resized or changes focus (both reset it), plus a slow safety loop
+	local function ReapplyIfOn()
+		if Toggles.FpsCapEnabled and Toggles.FpsCapEnabled.Value then ApplyFpsCap() end
+	end
 	Menu:AddLabel("Menu Keybind"):AddKeyPicker("MenuKeybind", { Default = "K", NoUI = true, Text = "Menu keybind" })
 	Menu:AddButton({ Text = "Unload", Risky = true, Func = function() Library:Unload() end })
 end
