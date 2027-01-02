@@ -1,17 +1,12 @@
 if not game:IsLoaded() then game.Loaded:Wait() end
 
-local BASE_URL = "https://raw.githubusercontent.com/shaekeeay-pixel/Games/main/"
+local BASE_URL = "https://raw.githubusercontent.com/shaekeeay-pixel/GamesTest/main/"
 
 local placeScripts = {
-    [140699359360137] = "Reimagined.lua",
-    [140340279062020] = "Legends.lua",
-    [77054612406998]  = "PowerLegends.lua",
-    [118525132152896] = "United.lua",
-    [139862517286509] = "PowerTrainingSimX.lua",
+    [4623386862] = "Piggy.luau",
 }
 
 local gameScripts = {
-    [2491559356] = "CTS.lua",
 }
 
 local scriptFile = placeScripts[game.PlaceId] or gameScripts[game.GameId]
