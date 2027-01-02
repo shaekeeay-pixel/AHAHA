@@ -4,6 +4,7 @@ local BASE_URL = "https://raw.githubusercontent.com/shaekeeay-pixel/GamesTest/ma
 
 local placeScripts = {
     [4623386862] = "Piggy.luau",
+    [126884695634066] = "GaG.luau",
 }
 
 local gameScripts = {
